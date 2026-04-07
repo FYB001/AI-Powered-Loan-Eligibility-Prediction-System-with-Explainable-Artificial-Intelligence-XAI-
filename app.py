@@ -37,8 +37,23 @@ int_rate = st.sidebar.slider("Interest Rate (%)", 5.0, 30.0, 12.0)
 revol_util = st.sidebar.slider("Revolving Utilization (%)", 0.0, 100.0, 50.0)
 total_acc = st.sidebar.slider("Total Credit Accounts", 1, 50, 10)
 
+# 🔥 ADD THESE MISSING FEATURES
+credit_history = st.sidebar.selectbox("Credit History", ["Good", "Bad"])
+term = st.sidebar.selectbox("Loan Term", ["36 months", "60 months"])
+employment_length = st.sidebar.slider("Employment Length (Years)", 0, 20, 5)
+home_ownership = st.sidebar.selectbox("Home Ownership", ["Rent", "Own", "Mortgage"])
+
 # =============================
-# FEATURE VECTOR
+# ENCODING (IMPORTANT)
+# =============================
+credit_history = 1 if credit_history == "Good" else 0
+term = 36 if term == "36 months" else 60
+
+home_map = {"Rent": 0, "Own": 1, "Mortgage": 2}
+home_ownership = home_map[home_ownership]
+
+# =============================
+# FEATURE VECTOR (NOW 10 FEATURES)
 # =============================
 input_data = np.array([[ 
     loan_amnt,
@@ -46,11 +61,15 @@ input_data = np.array([[
     annual_inc,
     dti,
     revol_util,
-    total_acc
+    total_acc,
+    credit_history,
+    term,
+    employment_length,
+    home_ownership
 ]])
 
 # =============================
-# DASHBOARD LAYOUT
+# DASHBOARD
 # =============================
 col1, col2 = st.columns(2)
 
@@ -83,14 +102,11 @@ if st.button("🔍 Predict Loan Eligibility"):
     else:
         st.error(f"❌ Loan Rejected (Confidence: {probability:.2f})")
 
-    # =============================
-    # PROGRESS BAR (INTERACTIVE)
-    # =============================
     st.subheader("📊 Approval Confidence")
     st.progress(int(probability * 100))
 
     # =============================
-    # SHAP EXPLANATION
+    # SHAP
     # =============================
     st.subheader("🔍 Explainable AI (SHAP)")
 
@@ -99,19 +115,21 @@ if st.button("🔍 Predict Loan Eligibility"):
         shap_values = explainer.shap_values(input_data)
 
         fig, ax = plt.subplots()
-        shap.plots.waterfall(shap.Explanation(
-            values=shap_values[0],
-            base_values=explainer.expected_value,
-            data=input_data[0]
-        ), show=False)
-
+        shap.plots.waterfall(
+            shap.Explanation(
+                values=shap_values[1][0],
+                base_values=explainer.expected_value[1],
+                data=input_data[0]
+            ),
+            show=False
+        )
         st.pyplot(fig)
 
     except:
-        st.warning("SHAP visualization unavailable (ensure model is tree-based).")
+        st.warning("SHAP visualization unavailable.")
 
 # =============================
-# INTERACTIVE CHART
+# CHART
 # =============================
 st.subheader("📊 Feature Visualization")
 
@@ -123,7 +141,7 @@ chart_data = pd.DataFrame({
 st.bar_chart(chart_data.set_index("Feature"))
 
 # =============================
-# DOWNLOAD REPORT
+# DOWNLOAD
 # =============================
 st.subheader("📥 Download Prediction Report")
 
