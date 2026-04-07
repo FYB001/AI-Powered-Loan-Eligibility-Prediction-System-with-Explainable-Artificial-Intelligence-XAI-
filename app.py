@@ -40,7 +40,14 @@ total_acc = st.sidebar.slider("Total Credit Accounts", 1, 50, 10)
 # =============================
 # FEATURE VECTOR
 # =============================
-input_data = np.array([[loan_amnt, int_rate, annual_inc, dti, revol_util, total_acc]])
+input_data = np.array([[ 
+    loan_amnt,
+    int_rate,
+    annual_inc,
+    dti,
+    revol_util,
+    total_acc
+]])
 
 # =============================
 # DASHBOARD LAYOUT
